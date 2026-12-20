@@ -1,0 +1,16 @@
+---
+- name: Configure DevOps EC2 (Jenkins, Prometheus, Grafana)
+  hosts: devops
+  become: true
+  roles:
+    - common
+    - node_exporter
+    - jenkins
+    - prometheus
+    - grafana
+
+- name: node_exporter on frontend + backend EC2s
+  hosts: app_servers
+  become: true
+  roles:
+    - node_exporter
