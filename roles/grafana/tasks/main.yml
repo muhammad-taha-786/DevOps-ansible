@@ -1,0 +1,88 @@
+---
+- name: Grafana GPG key
+  ansible.builtin.get_url:
+    url: https://apt.grafana.com/gpg.key
+    dest: /usr/share/keyrings/grafana.asc
+    mode: "0644"
+
+- name: Grafana apt repo
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/grafana.asc] https://apt.grafana.com stable main"
+    filename: grafana
+    state: present
+
+- name: Install Grafana
+  ansible.builtin.apt:
+    name: grafana
+    state: present
+    update_cache: true
+
+- name: Admin user
+  community.general.ini_file:
+    path: /etc/grafana/grafana.ini
+    section: security
+    option: admin_user
+    value: "{{ grafana_admin_user }}"
+    mode: "0640"
+  notify: Restart grafana
+
+- name: Admin password (from vault)
+  community.general.ini_file:
+    path: /etc/grafana/grafana.ini
+    section: security
+    option: admin_password
+    value: "{{ grafana_admin_password }}"
+    mode: "0640"
+  no_log: true
+  notify: Restart grafana
+
+- name: Provision Prometheus data source
+  ansible.builtin.copy:
+    dest: /etc/grafana/provisioning/datasources/prometheus.yml
+    mode: "0644"
+    content: |
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          uid: prometheus
+          type: prometheus
+          access: proxy
+          url: http://localhost:9090
+          isDefault: true
+  notify: Restart grafana
+
+- name: Dashboard provider
+  ansible.builtin.copy:
+    dest: /etc/grafana/provisioning/dashboards/dashboards.yml
+    mode: "0644"
+    content: |
+      apiVersion: 1
+      providers:
+        - name: default
+          type: file
+          options:
+            path: /var/lib/grafana/dashboards
+  notify: Restart grafana
+
+- name: Dashboards dir
+  ansible.builtin.file:
+    path: /var/lib/grafana/dashboards
+    state: directory
+    owner: grafana
+    group: grafana
+    mode: "0755"
+
+- name: Copy dashboard JSON
+  ansible.builtin.copy:
+    src: dashboards/node-overview.json
+    dest: /var/lib/grafana/dashboards/node-overview.json
+    owner: grafana
+    group: grafana
+    mode: "0644"
+  notify: Restart grafana
+
+- name: Enable and start Grafana
+  ansible.builtin.systemd:
+    name: grafana-server
+    enabled: true
+    state: started

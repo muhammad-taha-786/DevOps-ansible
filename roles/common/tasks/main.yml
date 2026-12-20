@@ -1,0 +1,35 @@
+---
+- name: Base packages
+  ansible.builtin.apt:
+    name: [openjdk-17-jre-headless, git, curl, unzip, rsync, jq, awscli, gnupg, mysql-client, ca-certificates]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: HashiCorp GPG key
+  ansible.builtin.get_url:
+    url: https://apt.releases.hashicorp.com/gpg
+    dest: /usr/share/keyrings/hashicorp.asc
+    mode: "0644"
+
+- name: HashiCorp apt repo
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/hashicorp.asc] https://apt.releases.hashicorp.com {{ ansible_distribution_release }} main"
+    filename: hashicorp
+    state: present
+
+- name: Install Terraform
+  ansible.builtin.apt:
+    name: terraform
+    state: present
+    update_cache: true
+
+- name: NodeSource repo for Node 20 (used by Jenkins builds)
+  ansible.builtin.shell: curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+  args:
+    creates: /etc/apt/sources.list.d/nodesource.list
+
+- name: Install Node.js
+  ansible.builtin.apt:
+    name: nodejs
+    state: present
