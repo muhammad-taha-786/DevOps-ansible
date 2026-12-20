@@ -1,0 +1,16 @@
+region: ap-south-1
+jenkins_plugins:
+  - git
+  - github
+  - workflow-aggregator
+  - credentials-binding
+  - ssh-agent
+  - aws-credentials
+  - pipeline-stage-view
+  - timestamper
+  - prometheus
+jenkins_admin_user: admin
+grafana_admin_user: admin
+# Passwords live in group_vars/all/vault.yml (encrypted with ansible-vault)
+jenkins_admin_password: "{{ vault_jenkins_admin_password }}"
+grafana_admin_password: "{{ vault_grafana_admin_password }}"

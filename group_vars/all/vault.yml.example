@@ -1,0 +1,3 @@
+# cp vault.yml.example vault.yml ; edit ; then:  ansible-vault encrypt group_vars/all/vault.yml
+vault_jenkins_admin_password: "ChangeMe-Jenkins-123"
+vault_grafana_admin_password: "ChangeMe-Grafana-123"
