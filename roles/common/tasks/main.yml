@@ -1,7 +1,7 @@
 ---
 - name: Base packages
   ansible.builtin.apt:
-    name: [openjdk-17-jre-headless, git, curl, unzip, rsync, jq, awscli, gnupg, mysql-client, ca-certificates]
+    name: [openjdk-21-jre-headless, git, curl, unzip, rsync, jq, awscli, gnupg, mysql-client, ca-certificates]
     state: present
     update_cache: true
     cache_valid_time: 3600
